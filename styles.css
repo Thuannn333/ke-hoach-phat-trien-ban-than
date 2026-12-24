@@ -1,0 +1,275 @@
+/* =========================================================
+   Canva-to-HTML5 Pure Per-Element Morphing (Zero Background)
+   ========================================================= */
+
+:root {
+  --bg-1: #0f0c29;
+  --bg-2: #1e1b4b;
+  --bg-3: #311042;
+  --surface-border: rgba(255, 255, 255, 0.24);
+  --accent-1: #ffbe0b;
+  --accent-2: #ff006e;
+  --accent-3: #00f5d4;
+  --accent-4: #3a86ff;
+  --accent-5: #fb5607;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-theme="ocean"] {
+  --bg-1: #03045e;
+  --bg-2: #023e8a;
+  --bg-3: #005f73;
+  --accent-1: #00f5d4;
+  --accent-2: #4cc9f0;
+  --accent-3: #ffd166;
+  --accent-4: #7209b7;
+}
+
+body[data-theme="sunrise"] {
+  --bg-1: #2b1055;
+  --bg-2: #5a189a;
+  --bg-3: #9d174d;
+  --accent-1: #ffbe0b;
+  --accent-2: #fb5607;
+  --accent-3: #06d6a0;
+  --accent-4: #ff006e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  color: #fff;
+  background: var(--bg-1);
+  user-select: none;
+}
+
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(255, 0, 110, 0.36), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(58, 134, 255, 0.4), transparent 46%),
+    radial-gradient(circle at 75% 84%, rgba(0, 245, 212, 0.32), transparent 44%),
+    radial-gradient(circle at 20% 82%, rgba(255, 190, 11, 0.28), transparent 42%),
+    linear-gradient(135deg, var(--bg-1), var(--bg-2) 55%, var(--bg-3));
+  transition: background 3.6s var(--ease-spring);
+}
+
+.morph-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.morph-orb {
+  position: absolute; width: 320px; height: 320px;
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  opacity: 0.36; filter: blur(4px);
+  transition: transform 4.2s var(--ease-spring), border-radius 4.2s var(--ease-spring);
+}
+.morph-ring {
+  position: absolute; width: 220px; height: 220px; border-radius: 50%;
+  border: 14px solid rgba(0, 245, 212, 0.35);
+  transition: transform 4.6s var(--ease-spring);
+}
+.morph-star {
+  position: absolute; width: 62px; height: 62px; color: var(--accent-1);
+  filter: drop-shadow(0 0 18px rgba(255, 190, 11, 0.8));
+  transition: transform 4.4s var(--ease-spring);
+}
+.morph-pill {
+  position: absolute; width: 180px; height: 52px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-4), var(--accent-3));
+  opacity: 0.28; transition: transform 4.0s var(--ease-spring);
+}
+
+#confetti-canvas { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+
+.laser-dot {
+  position: fixed; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 20%, #ff006e 65%, transparent 100%);
+  box-shadow: 0 0 22px #ff006e, 0 0 42px #ffbe0b;
+  pointer-events: none; z-index: 70; transform: translate(-50%, -50%); display: none;
+}
+body.laser-on { cursor: none; }
+body.laser-on .laser-dot { display: block; }
+
+.hud-top {
+  position: fixed; top: 12px; left: 16px; right: 16px; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  opacity: 0.45; transition: opacity 0.25s ease;
+}
+.hud-top:hover { opacity: 1; }
+
+.brand-pill {
+  display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px;
+  background: rgba(15, 12, 41, 0.62); backdrop-filter: blur(14px);
+  border: 1px solid var(--surface-border); font-weight: 700; font-size: 0.9rem;
+}
+.brand-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+  box-shadow: 0 0 12px var(--accent-3);
+}
+.hud-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.icon-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--surface-border); background: rgba(15, 12, 41, 0.62);
+  backdrop-filter: blur(14px); color: #fff; font-family: inherit; font-size: 0.84rem; font-weight: 600;
+  cursor: pointer; transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.icon-btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.18); border-color: var(--accent-3); }
+.icon-btn.active { background: linear-gradient(135deg, var(--accent-2), var(--accent-4)); border-color: transparent; }
+
+/* =========================================================
+   Full-Screen 16:9 Canva Stage
+   ========================================================= */
+.stage {
+  position: relative; z-index: 10; width: 100vw; height: 100vh;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+
+.slide-frame {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  background: #faf6ec;
+}
+
+.canva-stage {
+  position: absolute;
+  top: 0; left: 0;
+  width: 1920px; height: 1080px;
+  transform-origin: top left;
+  overflow: hidden;
+  background: #faf6ec;
+  transition: background-color 1.8s ease;
+}
+
+.canva-stage.has-frame {
+  background: #f9d867;
+}
+
+.frame-card {
+  position: absolute;
+  inset: 0;
+  background: #faf6ec;
+  opacity: 0;
+  border-radius: 44px;
+  transition: opacity 1.8s ease, inset 1.8s var(--ease-spring);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.canva-stage.has-frame .frame-card {
+  inset: 44px;
+  opacity: 1;
+  box-shadow: 0 8px 32px rgba(68, 51, 45, 0.08);
+}
+
+.parts-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* Transparent-background illustration part */
+.el-part {
+  position: absolute;
+  transform-origin: top left;
+  will-change: transform, opacity;
+  background: transparent;
+}
+
+.el-rect {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Pure transparent HTML text part (NO background box!) */
+.el-text {
+  font-family: "Nunito", "Be Vietnam Pro", sans-serif;
+  white-space: pre-wrap;
+  word-break: normal;
+  letter-spacing: -0.025em;
+  background: transparent !important;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: auto;
+}
+
+.el-text.is-bullet::before {
+  content: "•";
+  margin-right: 16px;
+  color: #443430;
+  font-weight: 900;
+}
+
+.el-part:hover {
+  filter: drop-shadow(0 8px 18px rgba(68, 51, 45, 0.16));
+}
+
+/* Embedded HTML5 Video Player inside matching slides */
+.el-video-wrap {
+  position: absolute;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #130f26;
+  border: 5px solid #44332d;
+  box-shadow: 0 18px 42px rgba(68, 51, 45, 0.28);
+  transform-origin: top left;
+  will-change: transform, opacity;
+  z-index: 40;
+}
+
+.el-video-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Extra Ideas Drawer */
+.ideas-panel {
+  position: absolute; right: 18px; bottom: 18px; width: min(400px, 86%);
+  padding: 18px 20px; border-radius: 20px; background: rgba(15, 12, 41, 0.88);
+  backdrop-filter: blur(18px); border: 1px solid rgba(0, 245, 212, 0.45);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5); z-index: 20;
+  transform: translateY(16px) scale(0.96); opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.4s var(--ease-spring);
+}
+.ideas-panel.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+.ideas-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ideas-badge { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-1); }
+.ideas-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; line-height: 1.45; color: rgba(255, 255, 255, 0.92); }
+.ideas-list li::before { content: "✦ "; color: var(--accent-3); font-weight: 800; }
+.ideas-interactive { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.16); display: flex; gap: 8px; flex-wrap: wrap; }
+.mini-cta { padding: 7px 14px; border-radius: 999px; border: none; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.habit-input-mini { flex: 1; min-width: 150px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.1); color: #fff; font-family: inherit; font-size: 0.84rem; outline: none; }
+
+/* Bottom HUD */
+.hud-bottom {
+  position: fixed; bottom: 10px; left: 16px; right: 16px; z-index: 30;
+  display: flex; flex-direction: column; gap: 8px;
+  opacity: 0.45; transition: opacity 0.25s ease;
+}
+.hud-bottom:hover { opacity: 1; }
+.nav-row { display: flex; align-items: center; justify-content: space-between; }
+.slide-counter { font-weight: 800; font-size: 0.92rem; padding: 7px 15px; border-radius: 999px; background: rgba(15, 12, 41, 0.62); backdrop-filter: blur(14px); border: 1px solid var(--surface-border); }
+.nav-buttons { display: flex; align-items: center; gap: 8px; }
+.progress-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.progress-fill { height: 100%; width: 6.66%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3)); box-shadow: 0 0 16px var(--accent-3); transition: width 2.8s var(--ease-spring); }
+
+/* Overview Modal */
+.overview-modal { position: fixed; inset: 0; z-index: 50; background: rgba(9, 7, 24, 0.9); backdrop-filter: blur(18px); padding: 36px 48px; display: none; flex-direction: column; gap: 20px; overflow-y: auto; }
+.overview-modal.open { display: flex; }
+.overview-header { display: flex; align-items: center; justify-content: space-between; }
+.overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.overview-item { border-radius: 14px; overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
+.overview-item:hover, .overview-item.current { transform: translateY(-4px); border-color: var(--accent-3); }
+.overview-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.overview-cap { padding: 8px 12px; font-size: 0.82rem; font-weight: 700; }
