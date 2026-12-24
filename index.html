@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kế hoạch phát triển bản thân — Per-Element Morph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="default">
+  <div class="bg-canvas"></div>
+
+  <div class="morph-layer" aria-hidden="true">
+    <div class="morph-orb" id="morphOrb"></div>
+    <div class="morph-ring" id="morphRing"></div>
+    <div class="morph-pill" id="morphPill"></div>
+    <svg class="morph-star" id="morphStar" viewBox="0 0 100 100" fill="currentColor">
+      <path d="M50 0 C55 38 62 45 100 50 C62 55 55 62 50 100 C45 62 38 55 0 50 C38 45 45 38 50 0 Z" />
+    </svg>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+  <div class="laser-dot" id="laserDot"></div>
+
+  <header class="hud-top">
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span>Kế hoạch phát triển bản thân • Element Morph</span>
+    </div>
+    <div class="hud-actions">
+      <button class="icon-btn" id="ideasBtn" title="Bật/tắt ý mở rộng (Phím M)">💡 Ý mở rộng (M)</button>
+      <button class="icon-btn" id="themeBtn" title="Đổi bảng màu nền">🎨 Đổi màu</button>
+      <button class="icon-btn" id="laserBtn" title="Con trỏ Laser (Phím L)">🔴 Laser (L)</button>
+      <button class="icon-btn" id="autoBtn" title="Tự động chuyển slide">▶ Tự chạy</button>
+      <button class="icon-btn" id="gridBtn" title="Xem tất cả 15 slide (Phím G)">⊞ Tất cả (G)</button>
+      <button class="icon-btn" id="fsBtn" title="Toàn màn hình (Phím F)">⛶</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="slide-frame" id="slideFrame">
+      <div class="canva-stage" id="canvaStage">
+        <div class="frame-card" id="frameCard"></div>
+        <div class="parts-layer" id="partsLayer"></div>
+      </div>
+
+      <aside class="ideas-panel" id="ideasPanel">
+        <div class="ideas-header">
+          <span class="ideas-badge" id="ideasBadge">💡 Ý mở rộng • Slide 1</span>
+          <button class="icon-btn" style="padding:4px 10px; font-size:0.76rem;" id="closeIdeasBtn">✕</button>
+        </div>
+        <ul class="ideas-list" id="ideasList"></ul>
+        <div class="ideas-interactive" id="ideasInteractive"></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="hud-bottom">
+    <div class="nav-row">
+      <div class="slide-counter" id="slideCounter">1 / 15</div>
+      <div class="nav-buttons">
+        <button class="icon-btn" id="prevBtn">← Trước</button>
+        <button class="icon-btn" id="nextBtn">Tiếp theo →</button>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </footer>
+
+  <div class="overview-modal" id="overviewModal">
+    <div class="overview-header">
+      <h2>📑 Tất cả 15 slide</h2>
+      <button class="icon-btn" id="closeOverviewBtn">✕ Đóng (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script src="slides-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
